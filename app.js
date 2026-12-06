@@ -1,0 +1,94 @@
+// Edite aqui os ângulos: a ordem é a ordem das fotos.
+const ANGLES = [
+  ['frente', 'Marca 1 · 0°'],
+  ['34-frente-dir', 'Marca 2 · 45°'],
+  ['lateral-dir', 'Marca 3 · 90°'],
+  ['34-tras-dir', 'Marca 4 · 135°'],
+  ['traseira', 'Marca 5 · 180°'],
+  ['34-tras-esq', 'Marca 6 · 225°'],
+  ['lateral-esq', 'Marca 7 · 270°'],
+  ['34-frente-esq', 'Marca 8 · 315°'],
+];
+
+const $ = id => document.getElementById(id);
+const video = $('video'), ghost = $('ghost');
+let shots = [];            // fotos do carrinho atual: { name, blob, url }
+let ghosts = [];           // shortcut: guia só fica na memória, some ao fechar o app; usar IndexedDB se precisar persistir
+let ghostOn = true;
+
+async function startCamera() {
+  try {
+    video.srcObject = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'environment', width: { ideal: 4032 }, height: { ideal: 3024 } },
+      audio: false,
+    });
+  } catch (e) {
+    $('err').textContent = 'Câmera indisponível: ' + e.message + ' (precisa de HTTPS e permissão).';
+  }
+}
+
+function slug(s) {
+  return s.normalize('NFD').replace(/[̀-ͯ]/g, '').trim()
+    .replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '') || 'carrinho';
+}
+
+function render() {
+  const i = shots.length;
+  const finished = i >= ANGLES.length;
+  $('cam').style.display = finished ? 'none' : '';
+  $('done').style.display = finished ? 'block' : 'none';
+  $('back').disabled = i === 0;
+  if (finished) {
+    $('step2').textContent = `${shots.length} fotos prontas`;
+    $('thumbs').replaceChildren(...shots.map(s => Object.assign(new Image(), { src: s.url })));
+    return;
+  }
+  $('step').textContent = `${i + 1} de ${ANGLES.length} · ${ANGLES[i][0]}`;
+  $('hint').textContent = `Gire o prato até a ${ANGLES[i][1]}`;
+  ghost.src = ghostOn && ghosts[i] ? ghosts[i] : '';
+  ghost.style.display = ghost.src ? '' : 'none';
+}
+
+function shoot() {
+  const w = video.videoWidth, h = video.videoHeight;
+  if (!w) return;
+  // recorta em 4:3 centralizado, igual ao que aparece na tela
+  const cw = Math.min(w, h * 4 / 3), ch = cw * 3 / 4;
+  const c = Object.assign(document.createElement('canvas'), { width: cw, height: ch });
+  c.getContext('2d').drawImage(video, (w - cw) / 2, (h - ch) / 2, cw, ch, 0, 0, cw, ch);
+  c.toBlob(blob => {
+    const i = shots.length;
+    const name = `${slug($('car').value)}_${String(i + 1).padStart(2, '0')}-${ANGLES[i][0]}.jpg`;
+    const url = URL.createObjectURL(blob);
+    shots.push({ name, blob, url });
+    ghosts[i] = url;
+    render();
+  }, 'image/jpeg', 0.92);
+}
+
+async function save() {
+  const files = shots.map(s => new File([s.blob], s.name, { type: 'image/jpeg' }));
+  if (navigator.canShare?.({ files })) {
+    try { await navigator.share({ files }); } catch (e) { if (e.name !== 'AbortError') alert(e.message); }
+    return;
+  }
+  // fallback (PC/navegador sem share): baixa uma por uma
+  for (const s of shots) Object.assign(document.createElement('a'), { href: s.url, download: s.name }).click();
+}
+
+function reset(keepName) {
+  shots = [];  // URLs continuam vivas porque viram guia do próximo carrinho
+  if (!keepName) $('car').value = '';
+  render();
+}
+
+$('shoot').onclick = shoot;
+$('back').onclick = () => { shots.pop(); render(); };
+$('ghostBtn').onclick = () => { ghostOn = !ghostOn; $('ghostBtn').textContent = 'Guia: ' + (ghostOn ? 'on' : 'off'); render(); };
+$('save').onclick = save;
+$('redo').onclick = () => reset(true);
+$('next').onclick = () => { reset(false); $('car').focus(); };
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+startCamera();
+render();

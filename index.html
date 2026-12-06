@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#111">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Diecast Cam</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #111; color: #eee; font: 16px -apple-system, system-ui, sans-serif;
+         padding: env(safe-area-inset-top) 12px env(safe-area-inset-bottom); }
+  input, button { font: inherit; border-radius: 10px; border: 0; padding: 12px; }
+  input { width: 100%; background: #222; color: #eee; margin: 10px 0; }
+  button { background: #333; color: #eee; }
+  button:disabled { opacity: .4; }
+  #shoot { background: #e33; width: 76px; height: 76px; border-radius: 50%; border: 4px solid #fff; }
+  #view { position: relative; width: 100%; aspect-ratio: 4/3; background: #000; border-radius: 12px; overflow: hidden; }
+  #view video, #view img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #ghost { opacity: .35; pointer-events: none; }
+  #grid { position: absolute; inset: 0; pointer-events: none;
+          background: linear-gradient(#fff3,#fff3) 33.3% 0/1px 100% no-repeat,
+                      linear-gradient(#fff3,#fff3) 66.6% 0/1px 100% no-repeat,
+                      linear-gradient(#fff3,#fff3) 0 50%/100% 1px no-repeat; }
+  #step { text-align: center; font-size: 22px; margin: 12px 0 4px; }
+  #hint { text-align: center; color: #999; margin: 0 0 12px; }
+  .row { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+  #thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px 0; }
+  #thumbs img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 6px; }
+  #done { display: none; }
+  #err { color: #f88; }
+</style>
+</head>
+<body>
+  <input id="car" placeholder="Nome do carrinho (ex: Skyline GT-R)" autocomplete="off">
+
+  <div id="cam">
+    <div id="view">
+      <video id="video" autoplay playsinline muted></video>
+      <img id="ghost" alt="">
+      <div id="grid"></div>
+    </div>
+    <p id="step"></p>
+    <p id="hint"></p>
+    <div class="row">
+      <button id="back">Voltar</button>
+      <button id="shoot" aria-label="Tirar foto"></button>
+      <button id="ghostBtn">Guia: on</button>
+    </div>
+    <p id="err"></p>
+  </div>
+
+  <div id="done">
+    <p id="step2" style="text-align:center;font-size:22px"></p>
+    <div id="thumbs"></div>
+    <div class="row">
+      <button id="redo">Refazer</button>
+      <button id="save" style="background:#2a6">Salvar fotos</button>
+      <button id="next">Próximo carrinho</button>
+    </div>
+  </div>
+
+<script src="app.js"></script>
+</body>
+</html>
