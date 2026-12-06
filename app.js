@@ -51,7 +51,8 @@ function render() {
 
 function shoot() {
   const w = video.videoWidth, h = video.videoHeight;
-  if (!w) return;
+  if (!w || $('shoot').disabled) return;
+  $('shoot').disabled = true;  // gerar o JPEG leva ~1s; sem isso um toque duplo grava 2x o mesmo ângulo
   // recorta em 4:3 centralizado, igual ao que aparece na tela
   const cw = Math.min(w, h * 4 / 3), ch = cw * 3 / 4;
   const c = Object.assign(document.createElement('canvas'), { width: cw, height: ch });
@@ -62,6 +63,7 @@ function shoot() {
     const url = URL.createObjectURL(blob);
     shots.push({ name, blob, url });
     ghosts[i] = url;
+    $('shoot').disabled = false;
     render();
   }, 'image/jpeg', 0.92);
 }
