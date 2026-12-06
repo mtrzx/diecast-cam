@@ -25,6 +25,9 @@
           background: linear-gradient(#fff3,#fff3) 33.3% 0/1px 100% no-repeat,
                       linear-gradient(#fff3,#fff3) 66.6% 0/1px 100% no-repeat,
                       linear-gradient(#fff3,#fff3) 0 50%/100% 1px no-repeat; }
+  /* caixa onde o carrinho deve caber; só aparece na tela, não sai na foto */
+  #box { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none;
+         border: 2px dashed #ff0; border-radius: 6px; box-shadow: 0 0 0 9999px #0004; }
   #step { text-align: center; font-size: 22px; margin: 12px 0 4px; }
   #hint { text-align: center; color: #999; margin: 0 0 12px; }
   .row { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
@@ -42,6 +45,7 @@
       <video id="video" autoplay playsinline muted></video>
       <img id="ghost" alt="">
       <div id="grid"></div>
+      <div id="box"></div>
     </div>
     <p id="step"></p>
     <p id="hint"></p>

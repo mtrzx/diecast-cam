@@ -1,13 +1,14 @@
 // Edite aqui os ângulos: a ordem é a ordem das fotos.
 // As 7 vistas da folha de referência (frente, 3/4, laterais, traseira, cima).
+// [nome, dica, proporção da caixa-guia (largura/altura), largura da caixa em % da tela]
 const ANGLES = [
-  ['frente', 'Gire o prato até 0° (frente para a câmera)'],
-  ['34-frente', 'Gire o prato até 45°'],
-  ['lateral-dir', 'Gire o prato até 90°'],
-  ['34-traseira', 'Gire o prato até 135°'],
-  ['traseira', 'Gire o prato até 180°'],
-  ['lateral-esq', 'Gire o prato até 270°'],
-  ['cima', 'Frente para cima da tela e celular por cima, apontando para baixo'],
+  ['frente', 'Gire o prato até 0° (frente para a câmera)', 1.45, 60],
+  ['34-frente', 'Gire o prato até 45°', 2.0, 78],
+  ['lateral-dir', 'Gire o prato até 90°', 2.6, 86],
+  ['34-traseira', 'Gire o prato até 135°', 2.0, 78],
+  ['traseira', 'Gire o prato até 180°', 1.45, 60],
+  ['lateral-esq', 'Gire o prato até 270°', 2.6, 86],
+  ['cima', 'Frente para cima da tela e celular por cima, apontando para baixo', 0.45, 29],
 ];
 
 const $ = id => document.getElementById(id);
@@ -45,8 +46,10 @@ function render() {
   }
   $('step').textContent = `${i + 1} de ${ANGLES.length} · ${ANGLES[i][0]}`;
   $('hint').textContent = ANGLES[i][1];
-  ghost.src = ghostOn && ghosts[i] ? ghosts[i] : '';
-  ghost.style.display = ghost.src ? '' : 'none';
+  Object.assign($('box').style, { aspectRatio: ANGLES[i][2], width: ANGLES[i][3] + '%', display: ghostOn ? '' : 'none' });
+  const g = ghostOn && ghosts[i];  // não dá para testar ghost.src: '' vira a URL da página
+  if (g) ghost.src = g;
+  ghost.style.display = g ? '' : 'none';
 }
 
 function shoot() {
